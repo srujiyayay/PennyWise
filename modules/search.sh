@@ -108,7 +108,24 @@ search_transactions() {
         *) echo 'Invalid option. Choose 1-5.'; return 1 ;;
     esac
 }
+# filter_by_category: filters transactions by category.
+filter_by_category() {
+    _search_valid_file || return 1
 
+    local value
+    read -r -p "Category ($_SEARCH_CATEGORIES): " value || return 1
+
+    [[ "${value,,}" == cancel ]] && return 1
+
+    value="$(_search_trim "$value")"
+
+    [[ -n "$value" ]] || {
+        echo "Category cannot be blank."
+        return 1
+    }
+
+    _search_print_rows category "$value"
+}
 # clean_transactions: normalises whitespace, CRLF, Type and Category casing.
 # Invalid/malformed rows are omitted. A timestamped backup is made before write.
 clean_transactions() {
